@@ -23,10 +23,12 @@ PCB = 'hardware/board_carrier/board_carrier.kicad_pcb'
 FAB_WARNINGS = {'hole_to_hole', 'hole_clearance', 'drill_out_of_range', 'annular_width', 'via_diameter', 'track_width',
                 'copper_sliver', 'track_dangling', 'via_dangling', 'isolated_copper', 'solder_mask_bridge', 'clearance',
                 'copper_edge_clearance', 'shorting_items', 'unconnected_items', 'npth_inside_courtyard', 'pth_inside_courtyard'}
+# schematic-parity findings that count whatever their severity: the board is not the circuit that was checked
+PARITY = {'net_conflict', 'missing_footprint', 'extra_footprint', 'duplicate_footprints'}
 
 
 def drc(path, parity, out):
-    cmd = ['kicad-cli', 'pcb', 'drc', '--severity-all', '--format', 'json', '-o', out, path]
+    cmd = ['kicad-cli', 'pcb', 'drc', '--all-track-errors', '--severity-all', '--format', 'json', '-o', out, path]
     if parity:
         cmd.insert(3, '--schematic-parity')
     subprocess.run(cmd, capture_output=True, check=True)
@@ -48,7 +50,7 @@ def main():
         b = [key(v) for v in drc(base, False, os.path.join(td, 'base.json'))['violations']]
         target = sys.argv[sys.argv.index('--pcb') + 1] if '--pcb' in sys.argv else os.path.join(REPO, PCB)
         cur = drc(target, True, os.path.join(td, 'cur.json'))
-    new = []
+    new = [key(v) for v in cur.get('schematic_parity', []) if v['type'] in PARITY]
     for v in cur['violations']:
         k = key(v)
         if k in b:

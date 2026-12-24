@@ -10,6 +10,7 @@ Refuses (exit 1, every reason listed) unless:
   - checks/drift.py reports no hand edits waiting to be folded into the generator;
   - the latest round in AUDIT.md (the highest round number, wherever it sits in the file) names a commit after which only
     notes (*.md), check scripts and reviewers' audit folders changed, and has no open BLOCKER or BUG;
+  - every file given has the same content as one a passing check hashed (a renamed copy counts), under a name of its own;
   - REV is not already used (fab/REV/ absent, REV not in STATE.md's "Revisions used" line).
 On success writes fab/REV/RELEASE.json (commit, hashes, checks) and reminds you what to record."""
 import datetime, hashlib, json, os, re, shutil, subprocess, sys
@@ -37,10 +38,27 @@ def design_changes(since, audit=False):
 
 
 def latest_round(audit):
-    """The section of AUDIT.md for the highest-numbered round; files list rounds newest first or last, so use the number."""
-    parts = re.split(r'\n(?=### Round )', audit)[1:]
-    num = lambda p: int(re.match(r'### Round (\d+)', p).group(1)) if re.match(r'### Round (\d+)', p) else -1
-    return max(parts, key=num) if parts else None
+    """Every section of AUDIT.md for the highest-numbered round, joined; files list rounds newest first or last, so use
+    the number. Any heading level counts: a round written as `## Round 8` must not fall back to round 7."""
+    parts = re.split(r'\n(?=#{2,4} Round \d)', '\n' + audit)[1:]   # '\n' +: a round on the first line counts too
+    nums = [int(re.match(r'#+ Round (\d+)', p).group(1)) for p in parts]
+    return '\n'.join(p for p, n in zip(parts, nums) if n == max(nums)) if parts else None
+
+
+def open_findings(section):
+    """(severity, id, status) for each BLOCKER or BUG table row not marked fixed or accepted. A table without a Status
+    column counts as open: nothing says it was dealt with."""
+    out, has_status = [], False
+    for row in re.findall(r'^\|(.+)\|\s*$', section, re.M):
+        cells = [c.strip().strip('*_` ') for c in row.split('|')]
+        if 'severity' in (c.lower() for c in cells):
+            has_status = cells[-1].lower() == 'status'
+            continue
+        if len(cells) >= 2 and re.match(r'(BLOCKER|BUG)\b', cells[1].upper()):   # "BUG (gate)" counts as BUG
+            status = cells[-1] if has_status else 'no Status column'
+            if not status.lower().startswith(('fixed', 'accepted')):
+                out.append((cells[1], cells[0], status))
+    return out
 
 
 def sha(p):
@@ -60,23 +78,33 @@ def main(rev, files):
         why.append('working tree has uncommitted changes:\n    ' + dirty.replace('\n', '\n    '))
     if not files:
         why.append('no fab files given')
+    names = {'RELEASE.json'}
     for f in files:
         if not os.path.isfile(f):
             why.append(f'{f}: not found')
+        if os.path.basename(f) in names:
+            why.append(f'{f}: duplicate or reserved output name {os.path.basename(f)}')
+        names.add(os.path.basename(f))
     try:
         run = json.load(open('checks/last_run.json'))
         moved = design_changes(run.get('git_head', ''))
         if moved is None or moved:
             why.append(f"design files changed since checks ran at {run.get('git_head')}: run checks/run_all.py"
                        + (f" ({', '.join(moved[:5])})" if moved else ''))
+        verified = set()
         for x in run['results']:
             if x['status'] == 'fail' and x.get('advisory'):
                 print(f"note: advisory check failed (does not block): {x['name']}: {x['advisory']}")
             elif x['status'] != 'pass':
                 why.append(f"check {x['status']}: {x['name']}: {x['summary']}")
             for f, h in x['files'].items():
-                if sha(f) != h:
-                    why.append(f"{f} changed after check '{x['name']}' ran")
+                if h == 'missing' or sha(f) != h:
+                    why.append(f"{f} is missing or changed after check '{x['name']}' ran")
+                elif x['status'] == 'pass':
+                    verified.add(h)
+        for f in files:
+            if os.path.isfile(f) and sha(f) not in verified:
+                why.append(f'{f}: no passing check looked at this file')
     except (OSError, ValueError, KeyError):
         why.append('no valid checks/last_run.json: run checks/run_all.py')
     if os.path.exists('checks/generated.json'):
@@ -94,10 +122,8 @@ def main(rev, files):
             if moved is None or moved:
                 why.append(f"design files changed since the audited commit ({m.group(1) if m else 'none named'}): audit again"
                            + (f" ({', '.join(moved[:5])})" if moved else ''))
-            for row in re.findall(r'^\|(.+)\|\s*$', last, re.M):
-                cells = [c.strip() for c in row.split('|')]
-                if len(cells) >= 6 and cells[1].upper() in ('BLOCKER', 'BUG') and not cells[-1].lower().startswith(('fixed', 'accepted')):
-                    why.append(f'open {cells[1].upper()} {cells[0]}: status "{cells[-1]}"')
+            for severity, ident, status in open_findings(last):
+                why.append(f'open {severity} {ident}: status "{status}"')
     except OSError:
         why.append('no AUDIT.md')
     used = re.search(r'Revisions used[^:]*:(.*)', open('STATE.md').read()) if os.path.exists('STATE.md') else None
