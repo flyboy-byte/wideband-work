@@ -38,4 +38,4 @@ Checkable with the owner's bench. Changing one later needs a dated reason in `ST
 
 | # | Do | Measure / observe | Pass |
 | --- | --- | --- | --- |
-| T1 | Unpowered, meter across each rail to GND | resistance | > 1 kOhm (no short) |
+| T1 | Unpowered, meter across each rail to GND | resistance Per rail, see `docs/first-power.md` step 0. +5V reads about 500-700 ohm on a good carrier (changed 2026-12-24: R1 + R2 = 690 ohm, so the old "> 1 kOhm" failed a good board) |

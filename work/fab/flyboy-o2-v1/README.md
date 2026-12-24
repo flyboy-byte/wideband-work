@@ -30,7 +30,7 @@ Two boards, one order: our carrier (with the 0-5 V analog output) and upstream's
 | Audit | round 7 (Codex/Astra, PR #3): no open BLOCKER or BUG (`../../AUDIT.md`) |
 
 ## On the order page (`../../docs/ordering.md` has the full steps)
-- Run `python3 checks/bom_stock.py 5` the same day.
+- Assemble 2 of 5. Run `python3 checks/bom_stock.py 2 fab/flyboy-o2-v1/carrier-bom.csv` (and `module-bom.csv`) the same day.
 - Carrier: add edge rails (C11 sits near the edge, R6-S4).
 - In the placement preview, check before paying: module Q1 (tab), then U2 pin 1, U9, U1, U3, U5, LEDs; carrier D2
   (SS54, EasyEDA numbers its pads the other way round), then every IC.

@@ -1,31 +1,36 @@
 # Ordering the boards from JLCPCB
 
-Written 2026-10-24 for board r41. Nothing has been ordered. Ordering is the owner's call, because it costs money. Prices and
-JLC page details are REPORTED or UNKNOWN until the live quote page shows them. Read the quote, not this page, on the
-day.
+Written 2026-10-24, updated 2026-12-24 for the released files `flyboy-o2-v1`. Nothing has been ordered. Ordering is the
+owner's call, because it costs money. Prices and JLC page details are REPORTED or UNKNOWN until the live quote page shows
+them. Read the quote, not this page, on the day.
 
 ## What gets ordered
 
-| Board | Files | Status |
-| --- | --- | --- |
-| Carrier (ours, r41) | `work/out/carrier/`: `carrier-gerbers.zip`, `carrier-bom.csv`, `carrier-cpl.csv`, `not-fitted.csv`, `README.md` | Candidate. Released only by `checks/release.py` after an audit round with no open BLOCKER or BUG (stage 9) |
-| Module (upstream's, rev C) | `work/out/module/` from `gen/module_fab.py`: upstream's 2026-03-22 Gerbers; BOM with R10/C3 substituted and J1/J3 removed; CPL with Q1 corrected | Staged. `checks/jlc_rotation.py --board module`: 57 parts agree. Read the placement preview, Q1 first |
-| SWD probe / cable for first flash | none | Owner's choice (D4, `docs/flashing-and-test-plan.md`) |
+Upload only the files in `work/fab/flyboy-o2-v1/`. Don't upload `work/out/` or upstream's exports.
 
-The module is 4-layer, 29.0 x 20.9 mm and has 60 parts. Its J1/J3 headers go on the bottom, which the owner hand-solders, and
+| Board | Files | PCBs / assembled |
+| --- | --- | --- |
+| Carrier (ours, r41) | `carrier-gerbers.zip`, `carrier-bom.csv`, `carrier-cpl.csv` (`carrier-not-fitted.csv` is for reference) | 5 / 2 |
+| Module (upstream rev C, two substitutions, Q1 rotation fixed) | `module-gerbers.zip`, `module-bom.csv`, `module-cpl.csv` (`module-not-fitted.csv` is for reference) | 5 / 2 |
+
+Bought elsewhere, not from JLC (`ROADMAP.md`, shopping list): the Mill-Max sockets and pins, J3 and its plug, the
+ST-Link and TC2030 cable, the sensor and its plug, and the first-power adapter and resistors (`first-power.md`).
+
+The module is 4-layer, 29.0 x 20.9 mm and has 60 parts. Its J1/J3 pins go on the bottom, which the owner hand-solders, and
 J2 is a set of Tag-Connect pads (DOCUMENTED: upstream board). Both boards can go in one JLC cart, but they are two separate
 PCB orders.
 
-## Steps (carrier)
+## Steps
 
-1. **Fresh candidate.** `cd work && python3 gen/export_fab.py`, then `python3 checks/run_all.py`. Expect every check to pass
-   apart from the 2 advisory upstream DRC checks (D2). The exporter refuses to write files unless the DRC delta and the
-   rotation check pass.
-2. **Release.** `python3 checks/release.py <rev> out/carrier/carrier-gerbers.zip out/carrier/carrier-bom.csv
-   out/carrier/carrier-cpl.csv out/carrier/not-fitted.csv`. It copies the files to `fab/<rev>/` only when everything is safe.
-   Use a revision name that has never been used (`STATE.md`, "Revisions used").
+Do the carrier and the module as two PCB orders in one cart.
+
+1. **Check the files.** In `work/fab/flyboy-o2-v1/`, `sha256sum *.zip *.csv` must match the table in its README
+   (all eight matched on 2026-12-24). Don't regenerate or edit them; a change is a new revision.
+2. **Check stock the same day**, from `work/`, on a machine that can reach jlcpcb.com:
+   `python3 checks/bom_stock.py 2 fab/flyboy-o2-v1/carrier-bom.csv` and the same for `module-bom.csv`.
+   The last good run was 2026-10-25 (52 of 52 lines in stock). Also check the sockets and pins at DigiKey.
 3. **Upload to JLC** (jlcpcb.com → PCB quote):
-   - Gerber zip: check that JLC's viewer reads 40.0 x 51.5 mm, 2 layers, and that the outline, both copper layers, the
+   - Gerber zips: check that JLC's viewer reads 40.0 x 51.5 mm, 2 layers (carrier) and 29.0 x 20.9 mm, 4 layers (module), and that the outline, both copper layers, the
      mask, the silk and the drills are all there.
    - PCB options: 1.6 mm FR-4, HASL (lead-free if wanted), green mask. Keep the defaults otherwise; the board needs no
      special stack-up or impedance control.
@@ -40,12 +45,13 @@ PCB orders.
      - **Every BOM line resolves to its LCSC number** (26 lines). There are 8 Extended parts, each with a loading fee:
        D1, D5, R9, R11, U1, U4, U5, U6 (`checks/bom_stock.py`). R9 is the pulse-proof C844867 since 2026-10-25 (R6-S3):
        don't let a "basic part" suggestion swap it back to a 250 mW resistor.
-     - **Stock:** run `python3 checks/bom_stock.py 5` on quote day. It reads JLC's own assembly stock, class and price.
-       On 2026-10-24 all 26 lines were in stock for 5 boards, at about $20 of parts. LCSC's warehouse numbers had
-       suggested C13585, C14663, C15849 and C7934 were short, but at JLC they were 2.6M, 44M, 13.8M and 219k.
-     - Not fitted: J3, U3, JP1, JP2, H1, H2 (`not-fitted.csv`). J3 is through-hole and the owner solders it. The jumpers
+     - **Stock:** step 2. LCSC's warehouse numbers are not JLC's assembly stock.
+     - **Module:** 26 lines. Keep the substitutions R10 = C2087389 and C3 = C106862.
+     - **Quantity:** 5 PCBs, assemble 2, for each board.
+     - Not fitted: J3, U3, JP1, JP2, H1, H2 (`carrier-not-fitted.csv`). J3 is through-hole and the owner solders it. The jumpers
        are solder pads.
-4. **Placement preview** (turn on "Confirm Parts Placement" if offered). This is the check that matters most, because the
+4. **Placement preview** (turn on "Confirm Parts Placement" if offered). Module first: Q1's tab, then U2, U9, U1, U3, U5
+   and the LED cathodes. Then the carrier. This is the check that matters most, because the
    rotation sense is INFERRED (JLC = KiCad, counter-clockwise from the top):
    - **D2 SS54 first.** EasyEDA numbers its anode 1 and KiCad numbers its cathode 1. Our check paired them by pin name,
      so the cathode band must face the way the silkscreen shows.
@@ -55,10 +61,10 @@ PCB orders.
      shifted 0.725 mm on purpose (`checks/jlc_rotation.json`).
    - If any part is wrong, fix it in the generator or the correction table and re-export. Don't fix it on JLC's page,
      because the repo would then no longer match the order.
-5. **Order remark:** "No substitutions: U5 REF3030, U6 LM2904DR, U4 74LVC1G125, D1 SMCJ24CA, D5 BZT52C18". The
+5. **Order remark** (module: "No substitutions: R10 C2087389"): carrier "No substitutions: U5 REF3030, U6 LM2904DR, U4 74LVC1G125, D1 SMCJ24CA, D5 BZT52C18". The
    reference sets the output's full scale, and the rail parts set its voltage limits.
-6. **The same day:** commit `fab/<rev>/` with its README (order number, date, options chosen), add a row to `ORDERS.md`,
-   and add `<rev>` to "Revisions used" in `STATE.md`.
+6. **The same day:** add the order number, date and options chosen to `fab/flyboy-o2-v1/README.md`, add a row to
+   `ORDERS.md`, and commit.
 
 ## Changing a part (substitution rule)
 
@@ -95,5 +101,5 @@ Never edit the BOM or CPL by hand. Instead:
 
 ## After it arrives
 
-Follow the bring-up tests in `REQUIREMENTS.md` and `docs/flashing-and-test-plan.md`: T1, then A1-A4, W1 and H1-H6, with a
+Power up only as in `first-power.md`. Then follow the bring-up tests in `REQUIREMENTS.md` and `docs/flashing-and-test-plan.md`: T1, then A1-A4, W1 and H1-H6, with a
 multimeter only. Record the results in `STATE.md` (stage 11) and anything that went wrong in `ORDERS.md` and `LESSONS.md`.

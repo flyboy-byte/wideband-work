@@ -154,6 +154,8 @@ after validating offset, then test accepted/rejected packets and config preserva
 
 ## Meter-only hardware bring-up sequence (draft; not yet authorized wiring)
 
+First power, with the supply, current limit and stop values for H1-H3, is in `first-power.md` (2026-12-24).
+
 H1: unpowered continuity/short inspection against a net-specific expected resistance table. Do not use a universal
 “all rails >1k” rule: legitimate circuitry can measure below that. No power until supply/current limiting is specified.
 H2: sensor and receiver disconnected, verified current-limited supply; measure rails and confirm no unexpected heat.
