@@ -38,6 +38,10 @@ Do the carrier and the module as two PCB orders in one cart.
      2.5 mm from a part's body to the board edge (REPORTED: Codex round 6, R6-S4, citing JLC's terms; check the page).
      Choose JLC's "edge rails" option (or have JLC panelize with rails) rather than moving C11. Cost UNKNOWN until the
      quote; if JLC's review flags C11 anyway, its engineer's note decides.
+   - **Stay on Economic assembly.** JLC's capability page (checked 2026-12-24,
+     [link](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)) says Standard needs at least 70 x 70 mm, and
+     Economic does not require edge rails, while its assembly terms still ask for 2.5 mm. If adding rails moves the
+     quote to Standard or raises the price much, stop and compare before paying.
    - **PCB Assembly** on, **top side** only (every placed part is on the top, D9), **Economic** class if the quote offers
      it for this BOM. REPORTED from the session that exported the files, unchecked: Economic about $8 setup, Standard
      about $50. Read the quote.

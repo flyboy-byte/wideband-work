@@ -103,6 +103,21 @@ Shipping for one cart is ~$20-35 (FROM MEMORY), and US import duty/tariff is UNK
 MEMORY), which saves about $45 of parts. The setup and Extended fees stay the same, so 5 assembled costs only a
 little more than 2.
 
+### Where the money goes, and what was not worth changing (2026-12-24)
+
+No feature is cut and the released `flyboy-o2-v1` files are unchanged.
+
+- **Fixed fees dominate a small order** (INFERRED from the table above, with the carrier at 8 Extended parts since R9):
+  setup and stencil $19 plus loading fees $54 is about $73, however many boards are assembled.
+- **Trimming carrier parts is not worth a new revision.** Dropping one Extended fee saves $3 per order ($1.50 per
+  controller with two built) and changes an audited part. R11 (C4502) is Extended
+  ([JLC](https://jlcpcb.com/partdetail/C4502)); no Basic 470R 1206 was found, but the Basic list read was incomplete.
+- **Sockets and pins** are $6.88 per controller at DigiKey's single-piece prices. A second source does not help yet:
+  [Preci-Dip's pin strip](https://www.digikey.com/en/products/detail/preci-dip/350-80-108-00-001101/3757394) showed
+  0 in stock, 30 weeks. Generic LCSC machined strips may be cheaper; their tail and pin diameters are not checked.
+- **One layout change worth doing** if a v2 is ever cut: move C11 2.5 mm from the edge, which removes the edge-rail
+  question. It needs real KiCad (regenerate, DRC, layout review, rotation check, a new audit round).
+
 ## Shopping list beyond the boards (owner's money; part numbers to confirm before buying)
 
 | What | Why | Part / note | Status |
@@ -113,7 +128,7 @@ little more than 2.
 | J3 mating plug + terminals + seals | the harness side | Molex 36792-1201 (MX120G 12-circuit sealed receptacle; Newark lists it as the mate); terminals and seals per Molex AS-36783-001-001 | REPORTED, confirm terminals |
 | Bosch LSU 4.9 sensor | the sensor | Bosch 0 258 017 025 or equivalent (`parts_research.md`: EUR 70-91, REPORTED) | owner |
 | LSU 4.9 harness plug | sensor to harness | Bosch 1 928 404 669 (harness side) with its terminals and seals ([rusEFI wiki](https://wiki.rusefi.com/WBO/), [kit](https://www.t7design.co.uk/bosch-4-9lsu-lambda-connector-plug-pins-seals-1-928-404-669.html)). Don't cut off the sensor's own plug: it holds the trim resistor | REPORTED |
-| Module-to-carrier joint, socketed (owner, 2026-10-25; round 8 OR1) | the module plugs into the carrier and lifts off for reflashing and swapping | carrier: **Mill-Max 310-43-108-41-001000** socket strip, 2 per carrier (tail 0.508 mm in the 0.762 mm holes; accepts 0.38-0.635 mm round pins; 2.79 mm insulator). Module: **Mill-Max 350-10-108-00-006000** machined pin header, 2 per module (0.457 mm head and tail; tail in the 1.0 mm holes, loose: solder it plugged into the socket so it self-aligns). Buy 6 of each at **DigiKey**: ED6264-08-ND sockets ($1.56, 408 in stock) and ED6864-08-ND pins ($1.88, 2274), about $21; Mouser had the sockets (112, $2.74) but 0 pins; LCSC 0 of both (pcbparts.dev live lookup, 2026-10-25; both "Discontinued at DigiKey": remaining stock, buy soon). **Not** a square-pin header: 0.64 mm square is 0.905 mm across the corners and won't enter the carrier (C32713274 was wrong) | DOCUMENTED (Mill-Max data sheets, 2026-10-25) |
+| Module-to-carrier joint, socketed (owner, 2026-10-25; round 8 OR1) | the module plugs into the carrier and lifts off for reflashing and swapping | carrier: **Mill-Max 310-43-108-41-001000** socket strip, 2 per carrier (tail 0.508 mm in the 0.762 mm holes; accepts 0.38-0.635 mm round pins; 2.79 mm insulator). Module: **Mill-Max 350-10-108-00-006000** machined pin header, 2 per module (0.457 mm head and tail; tail in the 1.0 mm holes, loose: solder it plugged into the socket so it self-aligns). Buy 6 of each at **DigiKey**: ED6264-08-ND sockets ($1.56, 408 in stock) and ED6864-08-ND pins ($1.88, 2274), about $21; Mouser had the sockets (112, $2.74) but 0 pins; LCSC 0 of both (pcbparts.dev live lookup, 2026-10-25). Both show "Discontinued at DigiKey", which means DigiKey stops restocking, **not** that Mill-Max stopped making them (2026-12-24: DigiKey still lists 1,842 pins and says the maker's lead time applies afterwards; [Mouser](https://www.mouser.com/ProductDetail/Mill-Max/310-43-108-41-001000/) showed 87 sockets, 1,000 on order, 2-week factory lead time). Keep these parts; buy them with the order. **Not** a square-pin header: 0.64 mm square is 0.905 mm across the corners and won't enter the carrier (C32713274 was wrong) | DOCUMENTED (Mill-Max data sheets, 2026-10-25) |
 | First-power supply | power without a bench supply (`docs/first-power.md`) | a regulated 12 V adapter, 2 x 100 ohm 5 W and 1 x 10 ohm 3 W resistors. For the heater later: a 12 V adapter of 3 A or more, or the car, fused at 5 A | owner |
 | Bung + wiring | in the car | M18x1.5 weld bung; twisted CAN pair; shielded or twisted output pair with J3-7 ground | owner |
 
