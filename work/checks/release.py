@@ -10,6 +10,7 @@ Refuses (exit 1, every reason listed) unless:
   - checks/drift.py reports no hand edits waiting to be folded into the generator;
   - the latest round in AUDIT.md (the highest round number, wherever it sits in the file) names a commit after which only
     notes (*.md), check scripts and reviewers' audit folders changed, and has no open BLOCKER or BUG;
+  - every file given has the same content as one a passing check hashed (a renamed copy counts), under a name of its own;
   - REV is not already used (fab/REV/ absent, REV not in STATE.md's "Revisions used" line).
 On success writes fab/REV/RELEASE.json (commit, hashes, checks) and reminds you what to record."""
 import datetime, hashlib, json, os, re, shutil, subprocess, sys
@@ -77,15 +78,20 @@ def main(rev, files):
         why.append('working tree has uncommitted changes:\n    ' + dirty.replace('\n', '\n    '))
     if not files:
         why.append('no fab files given')
+    names = {'RELEASE.json'}
     for f in files:
         if not os.path.isfile(f):
             why.append(f'{f}: not found')
+        if os.path.basename(f) in names:
+            why.append(f'{f}: duplicate or reserved output name {os.path.basename(f)}')
+        names.add(os.path.basename(f))
     try:
         run = json.load(open('checks/last_run.json'))
         moved = design_changes(run.get('git_head', ''))
         if moved is None or moved:
             why.append(f"design files changed since checks ran at {run.get('git_head')}: run checks/run_all.py"
                        + (f" ({', '.join(moved[:5])})" if moved else ''))
+        verified = set()
         for x in run['results']:
             if x['status'] == 'fail' and x.get('advisory'):
                 print(f"note: advisory check failed (does not block): {x['name']}: {x['advisory']}")
@@ -94,6 +100,11 @@ def main(rev, files):
             for f, h in x['files'].items():
                 if h == 'missing' or sha(f) != h:
                     why.append(f"{f} is missing or changed after check '{x['name']}' ran")
+                elif x['status'] == 'pass':
+                    verified.add(h)
+        for f in files:
+            if os.path.isfile(f) and sha(f) not in verified:
+                why.append(f'{f}: no passing check looked at this file')
     except (OSError, ValueError, KeyError):
         why.append('no valid checks/last_run.json: run checks/run_all.py')
     if os.path.exists('checks/generated.json'):

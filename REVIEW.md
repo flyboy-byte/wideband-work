@@ -91,7 +91,7 @@ python3 checks/fw_package.py build # bootloader + app image into work/fw-build/<
 python3 gen/module_fab.py          # stages the module's JLC files in work/out/module/ (upstream rev C, 2 BOM swaps)
 python3 gen/export_fab.py          # writes the fab candidate to work/out/carrier/ (gitignored, so a clone lacks it)
 python3 checks/run_all.py --report ../../my-review   # reviewer mode: leaves STATE.md and last_run.json alone
-                                   # expect: 27 checks, 0 failed, 2 advisory failed (upstream's own raw DRC, owner decision D2)
+                                   # expect: 28 checks, 0 failed, 2 advisory failed (upstream's own raw DRC, owner decision D2)
 ```
 
 Missing a tool? Skip what needs it, mark those tasks PARTLY or NOT CHECKED with the reason, and carry on. A check

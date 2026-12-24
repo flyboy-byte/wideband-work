@@ -155,7 +155,8 @@
       "../hardware/board_carrier/board_carrier.kicad_pcb",
       "out/carrier/carrier-bom.csv",
       "out/carrier/carrier-cpl.csv",
-      "out/carrier/carrier-gerbers.zip"
+      "out/carrier/carrier-gerbers.zip",
+      "out/carrier/not-fitted.csv"
     ]
   },
   {
@@ -280,6 +281,21 @@
       "../hardware/board_module/wideband_controller.kicad_pcb",
       "gen/module_fab.py",
       "checks/jlc_rotation.py"
+    ]
+  },
+  {
+    "name": "Module order files match upstream's rev C exports apart from the declared changes",
+    "cmd": [
+      "python3",
+      "checks/module_files.py"
+    ],
+    "files": [
+      "out/module/module-gerbers.zip",
+      "out/module/module-bom.csv",
+      "out/module/module-cpl.csv",
+      "out/module/not-fitted.csv",
+      "gen/module_fab.py",
+      "checks/module_files.py"
     ]
   },
   {
