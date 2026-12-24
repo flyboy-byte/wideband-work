@@ -15,8 +15,12 @@ def main(kind, path, *flags):
     out = os.path.join(os.environ.get('CHECKS_REPORT_DIR', 'checks/out'), f'{os.path.splitext(os.path.basename(path))[0]}-{kind}.json')
     sev = [] if '--all' in flags else ['--severity-error']
     cmd = ['kicad-cli', 'pcb' if kind == 'drc' else 'sch', kind, *sev, '--format', 'json', '-o', out, path]
+    if os.path.exists(out):
+        os.remove(out)   # last run's report must never stand in for this one
     r = subprocess.run(cmd, capture_output=True, text=True)
     try:
+        if r.returncode:
+            raise ValueError
         d = json.load(open(out))
     except (OSError, ValueError):
         print(f'{kind} did not run: ' + ((r.stderr or r.stdout).strip().splitlines() or ['no output'])[-1]); return 1

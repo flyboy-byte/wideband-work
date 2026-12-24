@@ -37,10 +37,27 @@ def design_changes(since, audit=False):
 
 
 def latest_round(audit):
-    """The section of AUDIT.md for the highest-numbered round; files list rounds newest first or last, so use the number."""
-    parts = re.split(r'\n(?=### Round )', audit)[1:]
-    num = lambda p: int(re.match(r'### Round (\d+)', p).group(1)) if re.match(r'### Round (\d+)', p) else -1
-    return max(parts, key=num) if parts else None
+    """Every section of AUDIT.md for the highest-numbered round, joined; files list rounds newest first or last, so use
+    the number. Any heading level counts: a round written as `## Round 8` must not fall back to round 7."""
+    parts = re.split(r'\n(?=#{2,4} Round \d)', '\n' + audit)[1:]   # '\n' +: a round on the first line counts too
+    nums = [int(re.match(r'#+ Round (\d+)', p).group(1)) for p in parts]
+    return '\n'.join(p for p, n in zip(parts, nums) if n == max(nums)) if parts else None
+
+
+def open_findings(section):
+    """(severity, id, status) for each BLOCKER or BUG table row not marked fixed or accepted. A table without a Status
+    column counts as open: nothing says it was dealt with."""
+    out, has_status = [], False
+    for row in re.findall(r'^\|(.+)\|\s*$', section, re.M):
+        cells = [c.strip().strip('*_` ') for c in row.split('|')]
+        if 'severity' in (c.lower() for c in cells):
+            has_status = cells[-1].lower() == 'status'
+            continue
+        if len(cells) >= 2 and re.match(r'(BLOCKER|BUG)\b', cells[1].upper()):   # "BUG (gate)" counts as BUG
+            status = cells[-1] if has_status else 'no Status column'
+            if not status.lower().startswith(('fixed', 'accepted')):
+                out.append((cells[1], cells[0], status))
+    return out
 
 
 def sha(p):
@@ -75,8 +92,8 @@ def main(rev, files):
             elif x['status'] != 'pass':
                 why.append(f"check {x['status']}: {x['name']}: {x['summary']}")
             for f, h in x['files'].items():
-                if sha(f) != h:
-                    why.append(f"{f} changed after check '{x['name']}' ran")
+                if h == 'missing' or sha(f) != h:
+                    why.append(f"{f} is missing or changed after check '{x['name']}' ran")
     except (OSError, ValueError, KeyError):
         why.append('no valid checks/last_run.json: run checks/run_all.py')
     if os.path.exists('checks/generated.json'):
@@ -94,10 +111,8 @@ def main(rev, files):
             if moved is None or moved:
                 why.append(f"design files changed since the audited commit ({m.group(1) if m else 'none named'}): audit again"
                            + (f" ({', '.join(moved[:5])})" if moved else ''))
-            for row in re.findall(r'^\|(.+)\|\s*$', last, re.M):
-                cells = [c.strip() for c in row.split('|')]
-                if len(cells) >= 6 and cells[1].upper() in ('BLOCKER', 'BUG') and not cells[-1].lower().startswith(('fixed', 'accepted')):
-                    why.append(f'open {cells[1].upper()} {cells[0]}: status "{cells[-1]}"')
+            for severity, ident, status in open_findings(last):
+                why.append(f'open {severity} {ident}: status "{status}"')
     except OSError:
         why.append('no AUDIT.md')
     used = re.search(r'Revisions used[^:]*:(.*)', open('STATE.md').read()) if os.path.exists('STATE.md') else None

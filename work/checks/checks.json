@@ -318,7 +318,9 @@
     ],
     "files": [
       "checks/release.py",
-      "checks/test_release.py"
+      "checks/test_release.py",
+      "checks/kicad_check.py",
+      "checks/drc_vs_upstream.py"
     ]
   }
 ]
