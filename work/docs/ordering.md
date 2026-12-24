@@ -1,7 +1,8 @@
 # Ordering the boards from JLCPCB
 
 Written 2026-10-24, updated 2026-12-24 for the released files `flyboy-o2-v1`. Nothing has been ordered. Ordering is the
-owner's call, because it costs money. Prices and JLC page details are REPORTED or UNKNOWN until the live quote page shows
+owner's call, because it costs money. Checks to run some time before the order are in
+[`order-handoff.md`](order-handoff.md). Prices and JLC page details are REPORTED or UNKNOWN until the live quote page shows
 them. Read the quote, not this page, on the day.
 
 ## What gets ordered

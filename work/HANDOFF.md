@@ -37,6 +37,7 @@ release gate rounds: 4/4 right            (old gate judged: Round 5; new: Round 
 - Cousin (sidewinderzz): no activity since 2026-10-24 21:43 UTC.
 
 ## Next, in order
+2026-12-24: the pre-order checks for a laptop agent are in `docs/order-handoff.md`.
 Updated 2026-12-24: round 8 is answered (OR1-OR4). Follow `docs/ordering.md` (frozen `fab/flyboy-o2-v1/`, assemble 2 of 5)
 and `docs/first-power.md`. The list below is the 2026-10-25 history.
 1. ~~Owner picks the first revision name~~ DONE 2026-10-25: **`flyboy-o2-v1`** (owner wanted a personal name, no
